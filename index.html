@@ -508,7 +508,8 @@ body{padding-bottom:72px}
 .few{font-style:normal;font-size:10.5px;font-weight:800;color:var(--red);border:1px solid var(--red);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:2px}
 .invite{color:var(--green);font-weight:700;font-size:13px}
 .gap{list-style:none;text-align:center;color:var(--muted)}
-#lb-list li.fairnote,#lb-list li.gap{display:block!important;grid-column:1/-1}
+#lb-list li.fairnote,#lb-list li.gap,
+#lb-mlist li.fairnote,#lb-mlist li.gap{display:block!important;grid-column:1/-1}
 /* Brand (option A): one family, Baloo 2 / Baloo Da 2 */
 header.top h1,html[lang="bn"] header.top h1{font-family:"Baloo 2","Baloo Da 2","Hind Siliguri",sans-serif;font-weight:800;font-size:31px;letter-spacing:-.02em;line-height:.95;font-variation-settings:normal}
 html[lang="bn"] header.top h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;letter-spacing:0;font-size:30px}
@@ -700,8 +701,10 @@ html[lang="bn"] .lb b{font-family:"Baloo Da 2","Baloo 2",sans-serif}
 html[lang="bn"] .lb li.head{letter-spacing:0;font-size:12.5px;text-transform:none}
 .lb .tabs{display:flex;width:100%;max-width:440px}
 .lb .tab{flex:1 1 0;padding:7px 8px;white-space:nowrap}
-#lb-list li.fairnote{font-size:12.5px;line-height:1.5;color:var(--muted);padding:10px 6px}
-#lb-list li.fairnote.invite{color:var(--green);font-weight:700}
+#lb-list li.fairnote,
+#lb-mlist li.fairnote{font-size:12.5px;line-height:1.5;color:var(--muted);padding:10px 6px}
+#lb-list li.fairnote.invite,
+#lb-mlist li.fairnote.invite{color:var(--green);font-weight:700}
 html[lang="bn"]{--display:"Baloo Da 2","Baloo 2","Hind Siliguri",sans-serif}
 .lb .nm{word-break:normal}
 .lb li.row,.lb li.head{grid-template-columns:26px minmax(0,1fr) minmax(min-content,max-content) auto}
@@ -775,7 +778,10 @@ body.hasbadge.playing .wrap{height:calc(100vh - 66px);height:calc(100dvh - 66px)
 .card .rev{position:absolute;top:8px;right:8px;margin:0;z-index:2;font-size:11px;padding:2px 8px}
 
 /* Leaderboard podium + weekly top district */
-#lb-list li.podium{display:flex!important;gap:8px;align-items:flex-end;justify-content:center;border:0;padding:6px 0 12px}
+#lb-list li.podium,
+
+/* Leaderboard podium + weekly top district */
+#lb-mlist li.podium{display:flex!important;gap:8px;align-items:flex-end;justify-content:center;border:0;padding:6px 0 12px}
 .pod{flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#FBF7EE;border:1.5px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
 .pod.p1{background:#FFF6D6;border-color:#F0D48A;padding-top:16px;padding-bottom:14px}
 .pod.me{outline:2.5px solid var(--green)}
@@ -783,7 +789,8 @@ body.hasbadge.playing .wrap{height:calc(100vh - 66px);height:calc(100dvh - 66px)
 .pod .pn{font-weight:800;font-size:14.5px;max-width:100%;overflow-wrap:break-word;line-height:1.2}
 .pod .pd{font-size:12px;color:var(--muted);line-height:1.2}
 .pod b{font-size:24px!important}
-#lb-list li.topd{display:block!important;text-align:center;font-weight:800;color:#7A4B00;background:#FFF1C2;border:0;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+#lb-list li.topd,
+#lb-mlist li.topd{display:block!important;text-align:center;font-weight:800;color:#7A4B00;background:#FFF1C2;border:0;border-radius:12px;padding:8px 10px;margin-bottom:8px}
 .card.wasmyst .body{padding-top:34px}
 @media (max-height:700px){ .card.wasmyst .body{padding-top:26px} body.playing .card.wasmyst .what{display:none} }
 @media (orientation:portrait) and (max-height:660px){ body.playing .qwrap .q{font-size:15.5px;line-height:1.3} body.playing .card .body{padding:8px 12px} body.playing #learn .learn{padding:8px 12px} body.playing #learn .learn p{font-size:13.5px} body.playing .wrap{gap:6px;padding-top:6px} }
@@ -811,19 +818,28 @@ details.pdiv .pgrid{margin-top:10px}
 
 /* Simple weekly leaderboard */
 .lb h2{font-size:22px;margin:0 0 10px}
-#lb-list li.row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:10px}
-#lb-list .pos{font-size:18px;text-align:center}
-#lb-list .nm{white-space:normal;line-height:1.25;font-weight:800}
-#lb-list .nm small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
-#lb-list li.me{background:#FFF8E1;border-radius:12px}
-#lb-list li.note,#lb-list li.gap,#lb-list li.empty{display:block!important;text-align:center;border:0}
-#lb-list li.note{font-weight:700;color:var(--green);font-size:14px;padding:8px 6px}
-#lb-list li.prevtop,#lb-dlist li.prevtop{opacity:.55}
+#lb-list li.row,
+#lb-mlist li.row{grid-template-columns:34px minmax(0,1fr) auto!important;gap:10px}
+#lb-list .pos,
+#lb-mlist .pos{font-size:18px;text-align:center}
+#lb-list .nm,
+#lb-mlist .nm{white-space:normal;line-height:1.25;font-weight:800}
+#lb-list .nm small,
+#lb-mlist .nm small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+#lb-list li.me,
+#lb-mlist li.me{background:#FFF8E1;border-radius:12px}
+#lb-list li.note,#lb-list li.gap,#lb-list li.empty,
+#lb-mlist li.note,#lb-mlist li.gap,#lb-mlist li.empty{display:block!important;text-align:center;border:0}
+#lb-list li.note,
+#lb-mlist li.note{font-weight:700;color:var(--green);font-size:14px;padding:8px 6px}
+#lb-list li.prevtop,#lb-dlist li.prevtop,#lb-mlist li.prevtop{opacity:.55}
 #lb-dlist li.prevhead{display:block;grid-column:1/-1;text-align:center;border-top:1px dashed #E5DFD0!important;margin-top:10px;padding:12px 6px 4px!important;font-weight:700;font-size:13px;opacity:.8}
-#lb-list li.prevhead{text-align:center;border-top:1px dashed #E5DFD0!important;margin-top:10px;padding:12px 6px 4px!important;font-weight:700;opacity:.8}
-#lb-list li.gap{color:var(--muted);padding:2px}
+#lb-list li.prevhead,
+#lb-mlist li.prevhead{text-align:center;border-top:1px dashed #E5DFD0!important;margin-top:10px;padding:12px 6px 4px!important;font-weight:700;opacity:.8}
+#lb-list li.gap,
+#lb-mlist li.gap{color:var(--muted);padding:2px}
 .lbtabs{display:flex;gap:6px;background:#F1ECDF;border-radius:999px;padding:4px;margin:12px 0 10px}
-.lbtabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 10px;font:inherit;font-weight:800;font-size:15px;color:var(--muted);cursor:pointer}
+.lbtabs button{flex:1;line-height:1.2;border:0;background:transparent;border-radius:999px;padding:8px 10px;font:inherit;font-weight:800;font-size:15px;color:var(--muted);cursor:pointer}
 .lbtabs button.on{background:#fff;color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 #lb-dlist li.drow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
 #lb-dlist .dots{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;white-space:nowrap}
@@ -936,9 +952,10 @@ html.stalew .celeb{left:calc(var(--appw) / 2);max-width:calc(var(--appw) * .92)}
   <section class="lb" id="lb" hidden>
     <h2 id="lb-title">🏆 This week's best players</h2>
     <p class="lbcd" id="lbcd" hidden></p>
-    <div class="lbtabs" role="tablist"><button type="button" id="tabP" class="on" role="tab" aria-selected="true">Players</button><button type="button" id="tabD" role="tab" aria-selected="false">Districts</button></div>
+    <div class="lbtabs" role="tablist"><button type="button" id="tabP" class="on" role="tab" aria-selected="true">Players</button><button type="button" id="tabD" role="tab" aria-selected="false">Districts</button><button type="button" id="tabM" role="tab" aria-selected="false">This month</button></div>
     <ol id="lb-list"><li class="empty">Loading…</li></ol>
     <ol id="lb-dlist" hidden><li class="empty">Loading…</li></ol>
+    <ol id="lb-mlist" hidden><li class="empty">Loading…</li></ol>
     <div id="lb-extra"></div>
   </section>
 
@@ -946,8 +963,8 @@ html.stalew .celeb{left:calc(var(--appw) / 2);max-width:calc(var(--appw) * .92)}
   <p class="copy" id="copy">© 2026 Deshchena</p>
 </div>
 <script src="config.js"></script>
-<script src="facts.js?v=20261130a"></script>
-<script src="game.js?v=20261130a"></script>
+<script src="facts.js?v=20261202a"></script>
+<script src="game.js?v=20261202a"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "71c8b53bf712403eb298ae55dbef5ba9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

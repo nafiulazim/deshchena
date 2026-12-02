@@ -510,21 +510,3 @@ window.WOW_FACTS.push(
  {h:["Hottest day on record","রেকর্ড সবচেয়ে গরম দিন"], t:["Rajshahi hit 45.1°C in May 1972, the highest temperature recorded in Bangladesh since independence.","১৯৭২ সালের মে মাসে রাজশাহীতে তাপমাত্রা ৪৫.১° সেলসিয়াসে ওঠে, স্বাধীনতার পর বাংলাদেশে যা সর্বোচ্চ।"], src:"Bangladesh Meteorological Department", link:{d:["Rajshahi"]}},
  {h:["Coldest day on record","রেকর্ড সবচেয়ে ঠান্ডা দিন"], t:["On 8 January 2018, Tetulia in Panchagarh dropped to 2.6°C, the lowest temperature ever recorded in Bangladesh.","২০১৮ সালের ৮ জানুয়ারি পঞ্চগড়ের তেঁতুলিয়ায় তাপমাত্রা নামে ২.৬° সেলসিয়াসে, বাংলাদেশে যা সর্বনিম্ন রেকর্ড।"], src:"Bangladesh Meteorological Department", link:{d:["Panchagarh"]}}
 );
-
-/* ===== New topic (Dec 2026): Rivers · length in Bangladesh. All lengths from Banglapedia (rounded).
-   min ratio 1.5, so sources that differ by a few km can never flip an answer. ===== */
-window.RIVERS = [
- ["Surma–Meghna river system","সুরমা–মেঘনা নদীব্যবস্থা","Longest river system in the country","দেশের দীর্ঘতম নদীব্যবস্থা",669,"Banglapedia","It is the longest river system that lies in Bangladesh.","এটি বাংলাদেশের দীর্ঘতম নদীব্যবস্থা।"],
- ["Sangu","সাঙ্গু","Bandarban and Chattogram","বান্দরবান ও চট্টগ্রাম",295,"Banglapedia","It starts in the Bandarban hills and flows into the Bay of Bengal.","বান্দরবানের পাহাড়ে শুরু হয়ে এটি বঙ্গোপসাগরে পড়েছে।"],
- ["Jamuna","যমুনা","Inside Bangladesh","বাংলাদেশের ভেতরে",280,"Banglapedia","The Jamuna Bridge (Bangabandhu Bridge) crosses it.","যমুনা নদীর ওপর আছে যমুনা সেতু (বঙ্গবন্ধু সেতু)।"],
- ["Titas","তিতাস","Brahmanbaria","ব্রাহ্মণবাড়িয়া",240,"Banglapedia","It winds a lot, then joins the Meghna again.","অনেক এঁকেবেঁকে চলে এটি আবার মেঘনায় মিশেছে।"],
- ["Dhaleshwari","ধলেশ্বরী","Near Dhaka","ঢাকার কাছে",160,"Banglapedia","It branches off the Jamuna.","এটি যমুনা থেকে বের হওয়া একটি শাখানদী।"],
- ["Matamuhuri","মাতামুহুরী","Bandarban and Cox's Bazar","বান্দরবান ও কক্সবাজার",148,"Banglapedia","It starts in the hills and flows into the Bay of Bengal.","এটি পাহাড় থেকে নেমে বঙ্গোপসাগরে পড়েছে।"],
- ["Karnaphuli","কর্ণফুলী","Chattogram","চট্টগ্রাম",131,"Banglapedia","Chattogram Port stands on its bank.","এর তীরেই চট্টগ্রাম বন্দর।"],
- ["Padma (Goalanda to Chandpur)","পদ্মা (গোয়ালন্দ থেকে চাঁদপুর)","After the Jamuna joins it","যমুনা মেশার পর",126,"Banglapedia","The Padma Bridge crosses this part of the river.","পদ্মা সেতু নদীর এই অংশের ওপর।"],
- ["Shitalakshya","শীতলক্ষ্যা","Narayanganj","নারায়ণগঞ্জ",110,"Banglapedia","Narayanganj city sits on its bank.","নারায়ণগঞ্জ শহর এর তীরে।"],
- ["Feni","ফেনী","Feni and Chattogram","ফেনী ও চট্টগ্রাম",108,"Banglapedia","Part of it runs along the border with India.","এর একটি অংশ ভারতের সঙ্গে সীমান্ত বরাবর বয়ে গেছে।"],
- ["Halda","হালদা","Chattogram","চট্টগ্রাম",88,"Banglapedia","Big river fish like rui lay their eggs here every year.","প্রতি বছর রুই জাতের বড় মাছ এখানে ডিম ছাড়ে।"],
- ["Naf","নাফ","Teknaf, Cox's Bazar","টেকনাফ, কক্সবাজার",62,"Banglapedia","It forms the border between Bangladesh and Myanmar.","এটি বাংলাদেশ ও মিয়ানমারের সীমান্ত তৈরি করেছে।"],
- ["Buriganga","বুড়িগঙ্গা","Dhaka","ঢাকা",27,"Banglapedia","Old Dhaka grew up on its bank.","পুরান ঢাকা গড়ে উঠেছে এর তীরে।"]
-];
