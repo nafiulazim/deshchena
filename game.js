@@ -1595,7 +1595,7 @@ function loadMonth(){
   var medal = ["🥇","🥈","🥉"], mi = bdNow().getUTCMonth(), left = monthLeft(), dl = Math.floor(left/864e5), hl = Math.floor(left/36e5);
   var ends = dl>=1 ? t("cdDays")(dl) : t("cdFmt")(hl, Math.floor(left/6e4)%60);
   function row(r,i){ var me = r.player_id===playerId; return '<li class="row'+(me?' me':'')+'"><span class="pos">'+(i<3 ? medal[i] : num(i+1))+'</span><span class="nm">'+(me?'⭐ ':'')+esc(niceName(r.name))+'<small>'+esc(distName(r.district))+'</small></span><b>'+num(r.score)+'</b></li>'; }
-  rpc("top_scores", {since: monthISO(), n:10}).then(function(rows){
+  rpc("month_scores", {n:10}).then(function(rows){
     rows = rows || [];
     if(rows.length) return {rows: rows};
     return rpc("last_month_scores", {n:10}).then(function(p){ return {rows: p || [], prev: true}; }).catch(function(){ return {rows: []}; });
