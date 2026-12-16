@@ -870,7 +870,9 @@ function showIntro(){
   stopTimer(); deadline = 0; document.querySelector(".foot").hidden = true;
   phase = "intro"; $("status").hidden = true;
   var words = t("introTitle").split(" ");
+  var SZ = season();
   $("main").innerHTML = '<section class="intro"><div class="sun" aria-hidden="true"></div>'+
+    (SZ ? '<div class="seasonban" style="--s1:'+SZ.stripe[0]+';--s2:'+SZ.stripe[1]+'">'+esc(lang==="bn" ? SZ.bn : SZ.en)+'</div>' : '')+
     '<h2 aria-label="'+esc(t("introTitle"))+'">'+words.map(function(w,i){ return '<span class="w" style="animation-delay:'+(i*120)+'ms"><i>'+esc(w)+'</i></span>'; }).join(" ")+'</h2>'+
     '<p class="lede">'+t("introLede")+'</p>'+
     '<p class="demoq" id="demoq" aria-hidden="true"></p><div class="demo" id="demo" aria-hidden="true"></div>'+
