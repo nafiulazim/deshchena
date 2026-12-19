@@ -903,6 +903,22 @@ function thanksHTML(){
   return '<div class="contestban cmini thx"><b>'+esc(t("thxT"))+'</b><span>'+esc(t("thxS"))+'</span>'+
     '<a class="cbtn" href="'+FBPAGE+'" target="_blank" rel="noopener">'+SVGFB+esc(t("thxBtn"))+'</a></div>';
 }
+/* One-time prize claim (19-21 Dec 2026): a 3rd-place contest player who has not yet commented or followed gets a personal
+   banner on home, on their own device only. Matched by a scrambled (hashed) player ID, so the code does not show whose
+   device it is. Ends by itself at 21 Dec 9 pm BD. Test: localStorage bd.testWin = "on". */
+var WIN_END = Date.UTC(2026,11,21,15,0,0), WIN_IDS = {"15h8cne":3}, winClosed = false;
+function winHash(s){ var h=2166136261; s="dc-win3:"+s; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); }
+function winHTML(){
+  if(winClosed) return "";
+  var test = ls("bd.testWin")==="on";
+  if(!test && (Date.now()>=WIN_END || !WIN_IDS[winHash(String(playerId||""))])) return "";
+  var bn = lang==="bn";
+  return '<div class="contestban" id="winban"><b>'+(bn ? '🥉 অভিনন্দন! বিজয় দিবস প্রতিযোগিতায় আপনি ৩য় হয়েছেন!' : '🥉 Congratulations! You came 3rd in the Victory Day Contest!')+'</b>'+
+    '<span>'+(bn ? '২০০ টাকা রিচার্জ পেতে ২১ ডিসেম্বর রাত ৯টার মধ্যে Deshchena পেজ ফলো করুন আর ইনবক্সে লিডারবোর্ডের স্ক্রিনশট পাঠান।' : 'To get your ৳200 recharge, follow the Deshchena Page and send a screenshot of your leaderboard to our inbox by 21 Dec, 9 pm.')+'</span>'+
+    '<a class="cbtn" href="'+FBPAGE+'" target="_blank" rel="noopener">'+SVGFB+(bn ? 'পেজ ফলো করুন' : 'Follow the Page')+'</a>'+
+    '<a class="cbtn" href="https://m.me/deshchena" target="_blank" rel="noopener">'+(bn ? '💬 ইনবক্সে মেসেজ করুন' : '💬 Message us')+'</a>'+
+    '<button type="button" id="winx" style="background:none;border:0;color:#fff;opacity:.85;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;margin-top:2px">'+(bn ? 'এখন বন্ধ করুন' : 'Close for now')+'</button></div>';
+}
 document.addEventListener("click", function(e){ var a = e.target.closest && e.target.closest('a[href^="https://www.facebook.com/deshchena"]'); if(a) ls("bd.fbtap", String(Date.now())); });
 function dLeads(){ return !chal && !!dLink && !dailySaved(); }
 function showDailyCard(){ return !dLeads() && (!isNewPlayer() || !!dLink); }
@@ -916,7 +932,7 @@ function showIntro(){
   var SZ = season();
   $("main").innerHTML = '<section class="intro"><div class="sun" aria-hidden="true"></div>'+
     (SZ ? '<div class="seasonban" style="--s1:'+SZ.stripe[0]+';--s2:'+SZ.stripe[1]+'">'+esc(lang==="bn" ? SZ.bn : SZ.en)+'</div>' : '')+
-    '<h2 aria-label="'+esc(t("introTitle"))+'">'+words.map(function(w,i){ return '<span class="w" style="animation-delay:'+(i*120)+'ms"><i>'+esc(w)+'</i></span>'; }).join(" ")+'</h2>'+
+    winHTML()+'<h2 aria-label="'+esc(t("introTitle"))+'">'+words.map(function(w,i){ return '<span class="w" style="animation-delay:'+(i*120)+'ms"><i>'+esc(w)+'</i></span>'; }).join(" ")+'</h2>'+
     '<p class="lede">'+t("introLede")+'</p>'+
     '<p class="demoq" id="demoq" aria-hidden="true"></p><div class="demo" id="demo" aria-hidden="true"></div>'+
     (chal ? '<div class="chalbanner"><b>'+esc(t("chalBanner")(chalName(), chal.score))+'</b><span>'+esc(t("chalSub"))+'</span></div>' : dBanner())+
@@ -925,6 +941,7 @@ function showIntro(){
     (showDailyCard() ? dailyBlock() : '')+(isNewPlayer() ? '' : '<button type="button" class="dailylink passlink" id="passbtn"><span>'+esc(t("passLink")(passCountD()))+'</span><i class="pbar" aria-hidden="true"><i style="width:'+Math.round(passCountD()/64*100)+'%"></i></i></button>')+'</section>';
   $("startbtn").addEventListener("click", function(){ clearTimeout(demoTimer); start(chal ? "challenge" : dLeads() ? "daily" : undefined); });
   if($("passbtn")) $("passbtn").addEventListener("click", function(){ clearTimeout(demoTimer); showPassport(); });
+  if($("winx")) $("winx").addEventListener("click", function(){ winClosed = true; var b=$("winban"); if(b) b.remove(); });
   if($("dailybtn")) $("dailybtn").addEventListener("click", function(){ clearTimeout(demoTimer); if(dailySaved()) dailyOver(true); else start("daily"); });
   runDemo();
 }
