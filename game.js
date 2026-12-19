@@ -960,6 +960,7 @@ window.addEventListener("popstate", function(){
   }
 });
 function start(m, quick){
+  px("trackCustom","GameStart",{mode:String(m||"play")});
   document.body.classList.remove("endview");
   addGuard();
   startBest = best; quickN = 0; lastQuick = false; homeQ = false; lastHomeAt = -99; cIdx = 0; playedChal = (m==='challenge' && chal) ? chal : null;
@@ -1477,7 +1478,9 @@ function wireAskDist(){
   });
   $("adskip").addEventListener("click", function(){ ls("bd.distskip", String(gameNo)); box.remove(); });
 }
+function px(){ try{ if(typeof fbq==="function") fbq.apply(null, arguments); }catch(e){} }
 function gameOver(){
+  px("trackCustom","GameEnd",{mode:String(mode||"play"),score:score});
   document.body.classList.add("endview");
   if(contestPhase()==="on" && score>0 && mode!=="daily") ls("bd.cplay","1");
   dropGuard();
@@ -1644,7 +1647,7 @@ function postScore(auto){
   var go = ticket ? Promise.resolve(ticket) : rpc("start_game", {pid: playerId}).then(function(tk){ ticket = tk; return tk; });
   go.then(function(tk){ return rpc("save_score", {tid: tk, pid: playerId, nm: c.name, dist: d, s: score}); })
     .then(function(res){ if(res!=="ok"){ if(res==="used"){ posted = true; ls("bd.locked","1"); msg.className = "msg good"; msg.textContent = auto ? t("autoSaved")(c.name) : t("saved")(c.name); loadBoard(); return; } throw res; }
-      posted = true; ls("bd.locked", "1"); msg.className = "msg good"; msg.textContent = auto ? t("autoSaved")(c.name) : t("saved")(c.name); var b = $("send"); if(b) b.hidden = true; loadBoard(); })
+      posted = true; px("trackCustom","ScoreSaved",{score:score}); ls("bd.locked", "1"); msg.className = "msg good"; msg.textContent = auto ? t("autoSaved")(c.name) : t("saved")(c.name); var b = $("send"); if(b) b.hidden = true; loadBoard(); })
     .catch(fail);
 }
 function weekISO(){ var bd = new Date(Date.now() + 6*3600e3); var dow = (bd.getUTCDay()+6)%7; bd.setUTCHours(0,0,0,0); bd = new Date(bd.getTime() - dow*864e5 - 6*3600e3); return bd.toISOString(); }
