@@ -760,6 +760,13 @@ body.playing #learn{flex:0 0 auto}
 /* ===== Your district, speed bonus, challenge ===== */
 .yourd{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;background:#FFF1C2;color:#7A4B00;border-radius:999px;padding:3px 10px;vertical-align:middle;animation:popin .4s cubic-bezier(.2,1.5,.4,1) both}
 .verdict .quick{display:inline-block;margin-left:4px;background:#FFE58A;color:#5A3D00;border-radius:999px;padding:1px 8px;font-size:.85em;animation:popin .35s cubic-bezier(.2,1.5,.4,1) both}
+.all64{display:flex;align-items:center;gap:14px;width:100%;max-width:440px;margin:6px auto 4px;padding:12px 16px;border-radius:20px;color:#fff;text-align:left;background:linear-gradient(135deg,#006A4E 0%,#0B8A63 60%,#13A574 100%);box-shadow:inset 0 -5px 0 #E4002B,0 6px 18px rgba(0,106,78,.28);animation:a64in .6s cubic-bezier(.2,1.4,.4,1) both}
+.all64 .a64n{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px;padding:8px 10px;border-radius:16px;background:#FFE27A;color:#13261F;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.all64 .a64n b{font-size:28px;font-weight:900;line-height:1;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.all64 .a64n i{font-style:normal;font-size:13px;font-weight:800;margin-top:3px}
+.all64 .a64t{display:flex;flex-direction:column;gap:4px;min-width:0}.all64 .a64t b{font-size:18px;font-weight:800;line-height:1.25}.all64 .a64t span{font-size:14.5px;font-weight:600;line-height:1.45;opacity:.95}
+@keyframes a64in{0%{opacity:0;transform:scale(.9)}100%{opacity:1;transform:none}}
+@media (max-width:360px){.all64{gap:10px;padding:10px 12px}.all64 .a64n{min-width:72px}.all64 .a64n b{font-size:23px}.all64 .a64t b{font-size:16px}.all64 .a64t span{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.all64{animation:none}}
 .contestban{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;width:100%;max-width:440px;margin:6px auto 2px;padding:14px 14px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#006A4E,#0B8A63);box-shadow:inset 0 -5px 0 #E4002B,0 4px 14px rgba(0,106,78,.22)}
 .contestban b{font-size:18px;font-weight:800;line-height:1.3}.contestban span{font-size:15px;font-weight:600;line-height:1.45}.contestban small{display:inline-block;font-size:14px;font-weight:800;line-height:1.35;color:#1D2A23;background:#FFE27A;border-radius:999px;padding:4px 12px;margin:2px 0 4px}
 .contestban .cbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:2px;background:#fff;color:#006A4E!important;font-weight:800;font-size:16px;padding:11px 20px;border-radius:999px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.15);max-width:100%}
@@ -981,7 +988,7 @@ fbq('init','2292561227979324');fbq('track','PageView');
 </div>
 <script src="config.js"></script>
 <script src="facts.js?v=20261217a"></script>
-<script src="game.js?v=20261219b"></script>
+<script src="game.js?v=20261222a"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "71c8b53bf712403eb298ae55dbef5ba9"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
