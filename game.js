@@ -926,8 +926,8 @@ function all64HTML(){
   if(!(statDists>=64 || ls("bd.all64")==="1")) return "";
   var bn = lang==="bn";
   return '<div class="all64" id="all64" role="note"><div class="a64n"><b>'+(bn?'৬৪/৬৪':'64/64')+'</b><i>'+(bn?'জেলা':'districts')+'</i></div>'+
-    '<div class="a64t"><b>'+(bn?'সব জেলা এখন দেশচেনায়! 🎉':'Every district is on Deshchena! 🎉')+'</b>'+
-    '<span>'+(bn?'বাংলাদেশের ৬৪টি জেলার মানুষই এখন খেলছেন। আপনার জেলাকে জেলা লিগে ১ নম্বরে তুলুন! 🏆':'People from all 64 districts of Bangladesh are now playing. Help your district reach No. 1 in the district league! 🏆')+'</span></div></div>';
+    '<div class="a64t"><b>'+(bn?'৬৪ জেলা থেকেই খেলোয়াড়! 🎉':'Players from all 64 districts! 🎉')+'</b>'+
+    '<span>'+(bn?'বাংলাদেশের প্রতিটি জেলার মানুষ দেশচেনা খেলেছেন। আপনার জেলাকে জেলা লিগে ১ নম্বরে তুলুন! 🏆':'People from every district of Bangladesh have played Deshchena. Help your district reach No. 1 in the district league! 🏆')+'</span></div></div>';
 }
 function showIntro(){
   document.body.classList.remove("endview");
