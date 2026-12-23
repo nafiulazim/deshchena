@@ -1497,7 +1497,8 @@ function nextStepHTML(ctx){
   stepCtx = ctx || stepCtx; var bn = lang==="bn", head = '<p class="khead">'+esc(bn ? "কাল আবার খেলতে চান?" : "Want to play again tomorrow?")+'</p>';
   if(stepCtx!=="daily" && !dailySaved())
     return '<div class="keep step"><button type="button" class="kbtn kdaily" id="trydaily">'+esc(t("tryDaily"))+'</button></div>';
-  if(!ls("bd.remind")) return '<div class="keep">'+remindHead()+remindLabel()+'</div>';
+  // on the Daily result the streak line is already right above, so the card shows just the button there
+  if(!ls("bd.remind")) return '<div class="keep">'+(stepCtx==="daily" ? '' : remindHead())+remindLabel()+'</div>';
   if(winnersOn() && ls("bd.winseen")!==winWeekKey())
     return '<div class="keep step"><a class="kbtn kwin winlink" href="'+winHref()+'" target="_blank" rel="noopener">'+esc(t("winBtn"))+'</a></div>';
   if(!ls("bd.fbfollow"))
