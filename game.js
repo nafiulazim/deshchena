@@ -925,13 +925,19 @@ function showDailyCard(){ return !dLeads() && (!isNewPlayer() || !!dLink); }
 /* 64/64 banner: shown on a player's first 5 visits after all 64 districts were reached, then the stats line carries the message */
 var a64v = +ls("bd.a64v") || 0;
 try{ if(!sessionStorage.getItem("bd.a64s")){ sessionStorage.setItem("bd.a64s","1"); a64v++; ls("bd.a64v", String(a64v)); } }catch(e){}
+var a64Sub = "";
+function setA64Sub(txt){ a64Sub = txt; var el = document.querySelector("#all64 .a64t span"); if(el) el.textContent = txt; }
+function a64DistLine(d, r, first){ var bn = lang==="bn";
+  if(r===1) return bn ? d+" ১ নম্বরে! খেলুন, শীর্ষে ধরে রাখুন 🏆" : d+" is No. 1! Play to keep it on top 🏆";
+  if(r>1) return bn ? d+" এই সপ্তাহে "+num(r)+" নম্বরে। খেলুন, আরও ওপরে তুলুন! 🏆" : d+" is "+ord(r)+" this week. Play and push it up! 🏆";
+  return bn ? d+" এখনো এই সপ্তাহের লিগে নেই। খেলুন, তালিকায় তুলুন! 🏆" : d+" isn't in this week's league yet. Play to put it on the board! 🏆"; }
 function a64Show(){ return (statDists>=64 || ls("bd.all64")==="1") && a64v<=5; }
 function all64HTML(){
   if(!a64Show()) return "";
   var bn = lang==="bn";
   return '<div class="all64" id="all64" role="note"><div class="a64n"><b>'+(bn?'৬৪/৬৪':'64/64')+'</b><i>'+(bn?'জেলা':'districts')+'</i></div>'+
     '<div class="a64t"><b>'+(bn?'৬৪ জেলা থেকেই খেলোয়াড়! 🎉':'Players from all 64 districts! 🎉')+'</b>'+
-    '<span>'+(bn?'আপনার জেলাকে জেলা লিগে ১ নম্বরে তুলুন! 🏆':'Help your district reach No. 1 in the district league! 🏆')+'</span></div></div>';
+    '<span>'+esc(a64Sub || (bn?'খেলুন, আপনার জেলার জন্য পয়েন্ট জিতুন! 🏆':'Play and win points for your district! 🏆'))+'</span></div></div>';
 }
 function showIntro(){
   document.body.classList.remove("endview");
@@ -1747,7 +1753,8 @@ function paintMe(d, prev){
   if(mine && !prev && d){
     var P = function(x){ return Math.round((+(x&&x.fair)||0)*5); }, ix = -1;
     d.forEach(function(x,i){ if(x.district===mine) ix = i; });
-    if(ix===0) parts.push(t("meFirst")(distName(mine), d[1] ? P(d[0])-P(d[1]) : 0));
+    if(a64Show()) setA64Sub(a64DistLine(distName(mine), ix+1));
+    else if(ix===0) parts.push(t("meFirst")(distName(mine), d[1] ? P(d[0])-P(d[1]) : 0));
     else if(ix>0) parts.push(t("meBehind")(distName(mine), ix+1, P(d[0])-P(d[ix]), distName(d[0].district)));
     else parts.push(t("meNotIn")(distName(mine)));
   }
