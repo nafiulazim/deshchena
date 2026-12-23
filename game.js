@@ -1490,15 +1490,18 @@ function remindHTML(){ return keepHTML(); }
 /* One "next step" at a time on result screens, in the order that builds a daily habit:
    Daily Challenge -> (winners post in winners week) -> follow the Page -> daily reminder -> nothing. */
 var stepCtx = "play";
+function remindHead(){ var bn = lang==="bn", n = 0; try{ var st = streakInfo(); n = st.last===bdDate() ? st.n : 0; }catch(e){}
+  if(n>=1) return '<p class="khead">'+esc(bn ? "🔥 "+num(n)+" দিনের স্ট্রিক! কাল ভুলে যাবেন না" : "🔥 "+n+"-day streak! Don't lose it tomorrow")+'</p>';
+  return '<p class="khead">'+esc(bn ? "কাল আবার খেলতে চান?" : "Want to play again tomorrow?")+'</p>'; }
 function nextStepHTML(ctx){
   stepCtx = ctx || stepCtx; var bn = lang==="bn", head = '<p class="khead">'+esc(bn ? "কাল আবার খেলতে চান?" : "Want to play again tomorrow?")+'</p>';
   if(stepCtx!=="daily" && !dailySaved())
     return '<div class="keep step"><button type="button" class="kbtn kdaily" id="trydaily">'+esc(t("tryDaily"))+'</button></div>';
+  if(!ls("bd.remind")) return '<div class="keep">'+remindHead()+remindLabel()+'</div>';
   if(winnersOn() && ls("bd.winseen")!==winWeekKey())
     return '<div class="keep step"><a class="kbtn kwin winlink" href="'+winHref()+'" target="_blank" rel="noopener">'+esc(t("winBtn"))+'</a></div>';
   if(!ls("bd.fbfollow"))
     return '<div class="keep">'+head+'<a class="kbtn kfb" id="followbtn" href="'+FBPAGE+'?src=follow" target="_blank" rel="noopener">'+SVGFB+'<span>'+esc(bn ? "রোজ একটি প্রশ্ন পেতে পেজ ফলো করুন" : "Follow us for a daily question")+'</span></a></div>';
-  if(!ls("bd.remind")) return '<div class="keep">'+head+remindLabel()+'</div>';
   return "";
 }
 function refreshStep(){ setTimeout(function(){ document.querySelectorAll(".keep").forEach(function(k){ k.outerHTML = nextStepHTML(); }); }, 900); }
