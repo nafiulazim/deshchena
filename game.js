@@ -1422,13 +1422,13 @@ function dailyOver(reopen){
   $("main").innerHTML = '<section class="over dover"><p>'+esc(t("dailyTitle")(n))+'</p><h2>'+num(sc)+'<small>/'+num(10)+'</small></h2>'+
     '<div class="dgrid" aria-hidden="true">'+Array.from(grid).map(function(c){ return '<i class="'+(c==="🟩"?'g':'r')+'"></i>'; }).join("")+'</div>'+
     '<p class="dstreak'+(dSpecial(s) ? ' special' : '')+'">'+esc(dSpecial(s) || (s.n>0 ? t("streakLine")(s.n, s.best||s.n) : t("streakNew")))+'</p>'+
-    '<p class="dnext">⏳ '+esc(t("nextIn")(nx[0], nx[1]))+'</p>'+
+    '<p class="dnext">⏳ '+esc(t("nextIn")(nx[0], nx[1]))+'</p>'+nextStepHTML("daily")+
     dVsHTML(sc)+
     shareBlockHTML(dVs ? dVs.nudge : sc>=6 ? t("dChalHi")(sc) : t("dChalLo"), "", dVs ? dVs.btn : t("chalFriends"))+
     statsHTML()+
     (contestPhase()==="on" ? '<p class="cdaily">'+esc(t("cDaily"))+'</p>' : '')+
     '<div class="drow2"><button class="btn alt" id="again" type="button">'+PLAYICON+'<span>'+esc(t("endless"))+'</span></button>'+
-    '<button class="btn alt" id="openpass" type="button">🛂 '+esc(t("passBtn"))+((!reopen && gameNewStamps>0) ? ' <b class="pnew">+'+num(gameNewStamps)+'</b>' : '')+'</button></div>'+FBLINE()+
+    '<button class="btn alt" id="openpass" type="button">🛂 '+esc(t("passBtn"))+((!reopen && gameNewStamps>0) ? ' <b class="pnew">+'+num(gameNewStamps)+'</b>' : '')+'</button></div>'+
     (reopen ? '' : recapHTML())+'</section>';
   $("again").addEventListener("click", function(){ start(); });
   $("openpass").addEventListener("click", showPassport);
@@ -1445,6 +1445,81 @@ function shareBlob(blob, txt, url){
   (navigator.clipboard ? navigator.clipboard.writeText(txt+" "+url) : Promise.reject()).then(function(){ toast(t("imgSaved")); }, function(){ toast(t("imgSaved")); });
 }
 
+/* Daily reminder: a repeating 8 PM (Bangladesh time) calendar event. No server, no personal data.
+   iPhone/iPad: opens a .ics file (Add to Calendar). Others: opens Google Calendar with the event filled in. */
+function remindURL(){
+  var bn = lang==="bn", ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  if(ios) return "/remind-"+(bn?"bn":"en")+".ics";
+  var d = bdDate(1).replace(/-/g,""), u = "https://deshchena.com/?src=remind";
+  var ti = bn ? "দেশচেনা: আজকের চ্যালেঞ্জ 🇧🇩" : "Deshchena: today's challenge 🇧🇩";
+  var de = (bn ? "আজকের ১০টি প্রশ্ন রেডি! স্ট্রিক ধরে রাখুন 🔥" : "Today's 10 questions are ready! Keep your streak going 🔥")+"\n"+u;
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(ti)+"&details="+encodeURIComponent(de)+
+    "&dates="+d+"T200000/"+d+"T201000&ctz=Asia/Dhaka&recur="+encodeURIComponent("RRULE:FREQ=DAILY");
+}
+/* "Stay in touch" card on both result screens: follow the Page for the daily question + a daily reminder.
+   The reminder uses push notifications (OneSignal) where the phone supports them and the owner has set ONESIGNAL_APP_ID
+   in config.js; otherwise it adds a repeating 8 PM event to the phone's calendar. */
+var PUSH = {ok:false, on:false};
+(function(){ var id = CFG.ONESIGNAL_APP_ID; if(!id) return;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  var sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; document.head.appendChild(sc);
+  window.OneSignalDeferred.push(function(OS){
+    return OS.init({appId:id, serviceWorkerPath:"OneSignalSDKWorker.js", notifyButton:{enable:false}, promptOptions:{slidedown:{prompts:[]}}}).then(function(){
+      PUSH.os = OS; PUSH.ok = OS.Notifications.isPushSupported() && OS.Notifications.permissionNative!=="denied";
+      PUSH.on = OS.Notifications.permission===true && OS.User.PushSubscription.optedIn===true;
+      if(PUSH.on) ls("bd.remind","1");
+      try{ OS.User.addTag("lang", lang); }catch(e){}
+      document.querySelectorAll(".keep").forEach(function(k){ k.outerHTML = nextStepHTML(); });
+    });
+  });
+})();
+function remindLabel(){ var bn = lang==="bn";
+  if(ls("bd.remind")) return '<p class="kdone">'+esc(bn ? "🔔 রোজ রাত ৮টায় রিমাইন্ডার চালু" : "🔔 Daily 8 PM reminder is on")+'</p>';
+  var push = PUSH.ok;
+  return '<a class="kbtn kremind" id="remindbtn" href="'+esc(remindURL())+'" target="_blank" rel="noopener">'+esc(bn ? "🔔 রোজ রাত ৮টায় মনে করিয়ে দিন" : "🔔 Remind me daily at 8 PM")+'</a>'+
+    '<small>'+esc(push ? (bn ? "ফোনে নোটিফিকেশন আসবে" : "You'll get a notification on this phone") : (bn ? "আপনার ফোনের ক্যালেন্ডারে যোগ হবে" : "Adds a reminder to your phone's calendar"))+'</small>';
+}
+function keepHTML(force){
+  var bn = lang==="bn", fbDone = !!ls("bd.fbfollow");
+  if(fbDone && ls("bd.remind") && !force) return '<div class="keep slim">'+remindLabel()+'</div>';
+  return '<div class="keep"><p class="khead">'+esc(bn ? "কাল আবার খেলতে চান?" : "Want to play again tomorrow?")+'</p>'+
+    (fbDone ? '' : '<a class="kbtn kfb" id="followbtn" href="'+FBPAGE+'?src=follow" target="_blank" rel="noopener">'+SVGFB+'<span>'+esc(bn ? "রোজ একটি প্রশ্ন পেতে পেজ ফলো করুন" : "Follow us for a daily question")+'</span></a>')+
+    remindLabel()+'</div>';
+}
+function remindHTML(){ return keepHTML(); }
+/* One "next step" at a time on result screens, in the order that builds a daily habit:
+   Daily Challenge -> (winners post in winners week) -> follow the Page -> daily reminder -> nothing. */
+var stepCtx = "play";
+function nextStepHTML(ctx){
+  stepCtx = ctx || stepCtx; var bn = lang==="bn", head = '<p class="khead">'+esc(bn ? "কাল আবার খেলতে চান?" : "Want to play again tomorrow?")+'</p>';
+  if(stepCtx!=="daily" && !dailySaved())
+    return '<div class="keep step"><button type="button" class="kbtn kdaily" id="trydaily">'+esc(t("tryDaily"))+'</button></div>';
+  if(winnersOn() && ls("bd.winseen")!==winWeekKey())
+    return '<div class="keep step"><a class="kbtn kwin winlink" href="'+winHref()+'" target="_blank" rel="noopener">'+esc(t("winBtn"))+'</a></div>';
+  if(!ls("bd.fbfollow"))
+    return '<div class="keep">'+head+'<a class="kbtn kfb" id="followbtn" href="'+FBPAGE+'?src=follow" target="_blank" rel="noopener">'+SVGFB+'<span>'+esc(bn ? "রোজ একটি প্রশ্ন পেতে পেজ ফলো করুন" : "Follow us for a daily question")+'</span></a></div>';
+  if(!ls("bd.remind")) return '<div class="keep">'+head+remindLabel()+'</div>';
+  return "";
+}
+function refreshStep(){ setTimeout(function(){ document.querySelectorAll(".keep").forEach(function(k){ k.outerHTML = nextStepHTML(); }); }, 900); }
+document.addEventListener("click", function(e){ var x = e.target.closest && e.target.closest("#trydaily"); if(x) start("daily"); });
+document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest(".keep .winlink, .keep #followbtn")) refreshStep(); });
+document.addEventListener("click", function(e){
+  var f = e.target.closest && e.target.closest("#followbtn");
+  if(f){ ls("bd.fbfollow","1"); try{ px("trackCustom","FollowTap",{}); }catch(x){} return; }
+  var a = e.target.closest && e.target.closest("#remindbtn"); if(!a) return;
+  if(PUSH.ok && PUSH.os){ e.preventDefault();
+    PUSH.os.Notifications.requestPermission().then(function(){
+      var on = PUSH.os.Notifications.permission===true;
+      if(on){ ls("bd.remind","1"); try{ PUSH.os.User.addTag("remind","1"); px("trackCustom","ReminderAdd",{lang:lang,how:"push"}); }catch(x){} }
+      else { PUSH.ok = false; }   // blocked or dismissed: offer the calendar instead
+      document.querySelectorAll(".keep").forEach(function(k){ k.outerHTML = nextStepHTML(); });
+    });
+    return; }
+  ls("bd.remind","1"); try{ px("trackCustom","ReminderAdd",{lang:lang,how:"calendar"}); }catch(x){}
+  setTimeout(function(){ document.querySelectorAll(".keep").forEach(function(k){ k.outerHTML = nextStepHTML(); }); }, 800);
+});
+(function(){ if(/[?&]src=remind\b/.test(location.search)) setTimeout(function(){ try{ px("trackCustom","ReminderOpen",{}); }catch(x){} }, 1500); })();
 function shareBlockHTML(nudge, note, btnLabel){
   var up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return '<div class="shareblock">'+(nudge ? '<p class="nudge">'+esc(nudge)+'</p>' : '')+
@@ -1520,18 +1595,16 @@ function gameOver(){
   $("main").innerHTML = '<section class="over">'+vs+recHTML+'<p>'+t("yourStreak")+'</p><h2>'+num(score)+'</h2><div class="rank">'+rank+'</div>'+askDistHTML()+
     '<div class="drow2"><button class="btn" id="again" type="button">'+PLAYICON+'<span>'+esc(t("again"))+'</span></button>'+
     '<button class="btn alt" id="openpass" type="button">🛂 '+esc(t("passBtn"))+(gameNewStamps>0 ? ' <b class="pnew">+'+num(gameNewStamps)+'</b>' : '')+'</button></div>'+
-    (mode!=="daily" && !dailySaved() ? '<button type="button" class="dailylink trydaily" id="trydaily">'+esc(t("tryDaily"))+'</button>' : '')+
     (contestPhase()==="on" && canPost ? '<div id="postslot"></div>' : '')+
     (contestPhase()==="on" ? contestHTML(score) : '')+
     (passHintGame ? '<p class="passhint">'+esc(t("passHint"))+'</p>' : '')+
     (score>=3 || playedChal || recInfo ? shareBlockHTML(newBest ? t("nudgeBest") : t("nudgeDefault"), history.length ? t("chalNote") : "")+distBtn : '')+
     (contestPhase()!=="on" && canPost ? '<div id="postslot"></div>' : '')+
-    (contestPhase()==="on" ? '' : contestPhase() ? contestHTML(score) : FBLINE())+
+    (contestPhase()==="on" ? '' : contestPhase() ? contestHTML(score) : nextStepHTML("play"))+
     recapHTML()+
     '</section>';
   wireAskDist();
   $("again").addEventListener("click", function(){ start(undefined); });
-  if($("trydaily")) $("trydaily").addEventListener("click", function(){ start("daily"); });
   if(recInfo){ if(!gameOver.conf){ gameOver.conf = true; confetti(); } $("recshare").addEventListener("click", function(){ shareText(t("recordMsg")(score)); }); }
   if($("distchal")) $("distchal").addEventListener("click", function(){
     var b = this, dn = distName(myDist); b.disabled = true;
