@@ -1464,7 +1464,7 @@ var PUSH = {ok:false, on:false};
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   var sc = document.createElement("script"); sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true; document.head.appendChild(sc);
   window.OneSignalDeferred.push(function(OS){
-    return OS.init({appId:id, serviceWorkerPath:"OneSignalSDKWorker.js", notifyButton:{enable:false}, promptOptions:{slidedown:{prompts:[]}}}).then(function(){
+    return OS.init({appId:id, safari_web_id:CFG.ONESIGNAL_SAFARI_ID||undefined, serviceWorkerPath:"OneSignalSDKWorker.js", notifyButton:{enable:false}, promptOptions:{slidedown:{prompts:[]}}}).then(function(){
       PUSH.os = OS; PUSH.ok = OS.Notifications.isPushSupported() && OS.Notifications.permissionNative!=="denied";
       PUSH.on = OS.Notifications.permission===true && OS.User.PushSubscription.optedIn===true;
       if(PUSH.on) ls("bd.remind","1");
