@@ -939,6 +939,112 @@ function all64HTML(){
     '<div class="a64t"><b>'+(bn?'৬৪ জেলা থেকেই খেলোয়াড়! 🎉':'Players from all 64 districts! 🎉')+'</b>'+
     '<span>'+esc(a64Sub || (bn?'খেলুন, আপনার জেলার জন্য পয়েন্ট জিতুন! 🏆':'Play and win points for your district! 🏆'))+'</span></div></div>';
 }
+/* ---------------- "My 2026" year review (1–14 January) ----------------
+   A personal, shareable card built only from what this device remembers. No new data is collected. */
+var YR = 2026;
+function yearOn(){ var C = window.HOL_CONFIG||{}; if(C.YEAR_TEST || /[?&]myyear=1\b/.test(location.search)) return true;
+  var d = bdDate(); return d >= (YR+1)+"-01-01" && d <= (YR+1)+"-01-14"; }
+function yearStats(){
+  var p = passGet(), dists = p.filter(function(x){ return x.indexOf(":")<0; }), st = streakInfo(), daily = 0, dBest = 0;
+  try{ for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf("bd.daily."+YR)===0){ daily++; try{ var v = JSON.parse(localStorage.getItem(k)); if(v && +v.s>dBest) dBest = +v.s; }catch(e){} } } }catch(e){}
+  return {games: (+ls("bd.gno")||0) + daily, best: +ls("bd.best")||0, streak: Math.max(st.best||0, st.n||0), dists: dists, daily: daily,
+          nick: ls("bd.locked") ? (ls("bd.nick")||"") : "", home: ls("bd.dist")||"", pct: null};
+}
+function yearHas(s){ s = s || yearStats(); return s.games>0 || s.best>0 || s.dists.length>0; }
+function yearPersona(s){ var bn = lang==="bn";
+  if(s.dists.length>=48) return bn ? "🧭 দেশ-বিশারদ" : "🧭 Desh Expert";
+  if(s.streak>=7)        return bn ? "🔥 অদম্য খেলোয়াড়" : "🔥 Unstoppable";
+  if(s.best>=80)         return bn ? "⭐ তথ্য-তারকা" : "⭐ Fact Star";
+  if(s.games>=20)        return bn ? "🗺️ নিয়মিত অভিযাত্রী" : "🗺️ Regular Explorer";
+  return bn ? "🌱 নতুন অভিযাত্রী" : "🌱 New Explorer"; }
+function yearHTML(){
+  if(!yearOn() || !yearHas()) return ""; var bn = lang==="bn";
+  return '<button type="button" class="yrbn" id="yrbtn"><span class="yrbig">🎁 '+esc(bn ? "আপনার "+String(YR).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];})+" দেখুন" : "See your "+YR)+'</span>'+
+    '<span class="yrsm">'+esc(bn ? "আপনার বছরের দেশচেনা কার্ড, বন্ধুদের সাথে শেয়ার করুন!" : "Your Deshchena year in one card. Share it with friends!")+'</span></button>';
+}
+var BDMAP = null;
+function loadMap(){ if(BDMAP) return Promise.resolve(BDMAP); return fetch("bd-map.json").then(function(r){ return r.json(); }).then(function(j){ BDMAP = j; return j; }).catch(function(){ return null; }); }
+function yearCard(s){
+  var W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  var x = c.getContext("2d"), bn = lang==="bn";
+  var body = bn ? '"Hind Siliguri","Manrope",sans-serif' : '"Manrope","Hind Siliguri",sans-serif';
+  var brand = bn ? '"Baloo Da 2","Hind Siliguri",sans-serif' : '"Baloo 2","Manrope",sans-serif';
+  var N = function(v){ return bn ? num(v) : String(v); }, Y = function(v){ return bn ? String(v).replace(/\d/g, function(d){ return "০১২৩৪৫৬৭৮৯"[d]; }) : String(v); };
+  var ready = Promise.all([loadMap(), (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('800 150px '+brand), document.fonts.load('800 60px '+body), document.fonts.load('700 34px '+body)]).catch(function(){}) : 0]);
+  return ready.then(function(a){ var M = a[0];
+    // background: deep green with a soft glow and festive confetti
+    var g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0B5E45"); g.addColorStop(1,"#02281D"); x.fillStyle = g; x.fillRect(0,0,W,H);
+    var rg = x.createRadialGradient(W/2,560,40,W/2,560,620); rg.addColorStop(0,"rgba(60,200,140,.30)"); rg.addColorStop(1,"rgba(60,200,140,0)"); x.fillStyle = rg; x.fillRect(0,0,W,H);
+    var seed = 7; var R = function(){ seed = (seed*16807)%2147483647; return seed/2147483647; };
+    var conf = ["#FFD65A","#F42A41","#FFFFFF","#7BE0B0"];
+    for(var i=0;i<70;i++){ var cx = R()*W, cy = R()*400; if(cy>110 && cx>200 && cx<880) continue;
+      x.save(); x.translate(cx,cy); x.rotate(R()*Math.PI); x.fillStyle = conf[i%4]; x.globalAlpha = .55+R()*.45; x.fillRect(-7,-3,14,6); x.restore(); }
+    x.globalAlpha = 1; x.textAlign = "center"; x.textBaseline = "alphabetic";
+    // header
+    x.fillStyle = "rgba(255,255,255,.85)"; x.font = '700 34px '+body; x.fillText(bn ? "দেশচেনায় আমার বছর" : "My year on Deshchena", W/2, 78);
+    x.save(); x.shadowColor = "rgba(255,200,60,.6)"; x.shadowBlur = 40; x.fillStyle = "#FFD65A"; x.font = '800 170px '+brand; x.fillText(Y(YR), W/2, 238); x.restore();
+    var who = [s.nick, s.home ? distName(s.home) : ""].filter(Boolean).join(" · ");
+    if(who){ x.fillStyle = "#FFFFFF"; x.font = '800 40px '+body; x.fillText(who, W/2, 300); }
+    // persona ribbon
+    var pz = yearPersona(s); x.font = '800 42px '+body; var pw = x.measureText(pz).width + 80;
+    x.fillStyle = "#F42A41"; roundRect(x, W/2-pw/2, 328, pw, 70, 35); x.fill(); x.fillStyle = "#FFFFFF"; x.fillText(pz, W/2, 377);
+    // map: collected districts glow gold, home district gets a pin
+    var mapTop = 415, mapH = 560, have = {}; s.dists.forEach(function(d){ have[d] = 1; });
+    if(M){ var k = mapH/M.h, mw = M.w*k, ox = 70, oy = mapTop;
+      x.save(); x.translate(ox,oy); x.scale(k,k); x.lineJoin = "round";
+      Object.keys(M.d).forEach(function(n){ var p = new Path2D(M.d[n]); x.fillStyle = have[n] ? "#FFD65A" : "#1F7A5C"; x.fill(p); x.strokeStyle = have[n] ? "#B8860B" : "#0B5E45"; x.lineWidth = 2.2/k*1.2; x.stroke(p); });
+      x.restore();
+      if(s.home && M.c[s.home]){ var px = ox + M.c[s.home][0]*k, py = oy + M.c[s.home][1]*k;
+        x.fillStyle = "#F42A41"; x.beginPath(); x.arc(px, py-34, 20, Math.PI, 0); x.lineTo(px, py); x.closePath(); x.fill();
+        x.fillStyle = "#FFFFFF"; x.beginPath(); x.arc(px, py-34, 8, 0, 2*Math.PI); x.fill(); }
+      // passport count beside the map
+      var tx = ox + mw + (W - ox - mw)/2 - 10;
+      x.fillStyle = "#FFD65A"; x.font = '800 150px '+brand; x.fillText(N(s.dists.length), tx, 660);
+      x.fillStyle = "rgba(255,255,255,.75)"; x.font = '800 46px '+body; x.fillText(bn ? "/ ৬৪ জেলা" : "/ 64 districts", tx, 725);
+      x.fillStyle = "#FFFFFF"; x.font = '700 34px '+body; x.fillText(bn ? "পাসপোর্টে জমা" : "collected", tx, 775);
+    }
+    // stat tiles
+    var tiles = [];
+    if(s.games) tiles.push([N(s.games), bn ? "বার খেলেছি" : "games played"]);
+    if(s.best) tiles.push([N(s.best), bn ? "সেরা স্কোর" : "best score"]);
+    if(s.streak) tiles.push([bn ? num(s.streak)+" দিন" : s.streak+(s.streak===1 ? " day" : " days"), bn ? "সেরা স্ট্রিক" : "best streak"]);
+    if(s.pct) tiles.push([bn ? "সেরা "+num(s.pct)+"%" : "Top "+s.pct+"%", bn ? "সব খেলোয়াড়ের মধ্যে" : "of all players"]);
+    else if(s.daily) tiles.push([N(s.daily), bn ? "দৈনিক চ্যালেঞ্জ" : "daily challenges"]);
+    tiles = tiles.slice(0,4); var cols = tiles.length>2 ? 2 : tiles.length, tw = cols===1 ? 520 : 455, th = 118, gap = 18;
+    tiles.forEach(function(tl,i){ var r = Math.floor(i/cols), col = i%cols, rowN = Math.min(cols, tiles.length - r*cols);
+      var tx0 = W/2 - (rowN*tw + (rowN-1)*gap)/2 + col*(tw+gap), ty = 990 + r*(th+gap);
+      x.fillStyle = "rgba(255,255,255,.96)"; roundRect(x, tx0, ty, tw, th, 28); x.fill();
+      x.fillStyle = "#006A4E"; x.font = '800 56px '+brand; x.fillText(tl[0], tx0+tw/2, ty+62); x.fillStyle = "#33413A"; x.font = '700 28px '+body; x.fillText(tl[1], tx0+tw/2, ty+100); });
+    // call to action: a bright pill at the bottom
+    var rows = Math.ceil(tiles.length/cols||0), endY = tiles.length ? 990 + rows*(th+gap) : 990;
+    if(tiles.length<=2){ x.fillStyle = "#FFD65A"; x.font = '800 44px '+body; x.fillText(bn ? Y(YR+1)+"-এ আপনি কত দূর যাবেন?" : "How far will you go in "+(YR+1)+"?", W/2, endY+50); endY += 70; }
+    var cta = (bn ? "আপনিও খেলুন 👉 " : "Play too 👉 ")+"deshchena.com"; x.font = '800 38px '+body; var cw = x.measureText(cta).width + 70, cy0 = Math.min(H-86, endY+14);
+    x.fillStyle = "#FFFFFF"; roundRect(x, W/2-cw/2, cy0, cw, 66, 33); x.fill(); x.fillStyle = "#006A4E"; x.fillText(cta, W/2, cy0+46);
+    return new Promise(function(res, rej){ c.toBlob(function(bl){ bl ? res(bl) : rej(); }, "image/png"); });
+  });
+}
+function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+function openYear(){
+  var bn = lang==="bn", s = yearStats(), ov = document.createElement("div"); ov.className = "yrov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
+  ov.innerHTML = '<div class="yrbox"><button type="button" class="yrx" aria-label="'+esc(bn?"বন্ধ করুন":"Close")+'">✕</button>'+
+    '<div class="yrimg"><p class="yrwait">'+esc(bn?"আপনার কার্ড তৈরি হচ্ছে…":"Making your card…")+'</p></div>'+
+    '<button type="button" class="yrshare" disabled>'+esc(bn?"📤 ফেসবুকে শেয়ার করুন":"📤 Share on Facebook")+'</button>'+
+    '<p class="yrnote">'+esc(bn?"এই ফোনে যা খেলেছেন তার হিসাব":"Based on your games on this device")+'</p></div>';
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  var close = function(){ ov.remove(); document.body.style.overflow = ""; };
+  ov.querySelector(".yrx").addEventListener("click", close); ov.addEventListener("click", function(e){ if(e.target===ov) close(); });
+  try{ px("trackCustom","YearOpen",{}); }catch(e){}
+  var pid = ls("bd.pid");
+  var pctP = (s.best && pid) ? rpc("my_rank", {pid: pid, since: null}).then(function(m){ m = m && m[0]; if(m && +m.total>=50){ var p = Math.ceil(100*(+m.rank)/(+m.total)); if(p<=50) s.pct = Math.max(1,p); } }).catch(function(){}) : Promise.resolve();
+  pctP.then(function(){ return yearCard(s); }).then(function(blob){
+    var u = URL.createObjectURL(blob), box = ov.querySelector(".yrimg"); box.innerHTML = '<img alt="'+esc(bn?"আমার ২০২৬ দেশচেনা কার্ড":"My 2026 Deshchena card")+'" src="'+u+'">';
+    var b = ov.querySelector(".yrshare"); b.disabled = false;
+    b.addEventListener("click", function(){ try{ px("trackCustom","YearShare",{}); }catch(e){}
+      shareBlob(blob, bn ? "দেশচেনায় আমার "+String(YR).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];})+" 🇧🇩 আপনার জেলা কয়টা চেনেন?" : "My "+YR+" on Deshchena 🇧🇩 How well do you know Bangladesh?", siteURL()+"?src=year"); });
+  }).catch(function(){ ov.querySelector(".yrimg").innerHTML = '<p class="yrwait">'+esc(bn?"দুঃখিত, কার্ড তৈরি করা যায়নি।":"Sorry, the card couldn't be made.")+'</p>'; });
+}
+document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#yrbtn")) openYear(); });
+
 function showIntro(){
   document.body.classList.remove("endview");
   loadChal();
@@ -949,7 +1055,7 @@ function showIntro(){
   var SZ = season();
   $("main").innerHTML = '<section class="intro"><div class="sun" aria-hidden="true"></div>'+
     (SZ ? '<div class="seasonban" style="--s1:'+SZ.stripe[0]+';--s2:'+SZ.stripe[1]+'">'+esc(lang==="bn" ? SZ.bn : SZ.en)+'</div>' : '')+
-    winHTML()+all64HTML()+'<h2 aria-label="'+esc(t("introTitle"))+'">'+words.map(function(w,i){ return '<span class="w" style="animation-delay:'+(i*120)+'ms"><i>'+esc(w)+'</i></span>'; }).join(" ")+'</h2>'+
+    winHTML()+(yearHTML() || all64HTML())+'<h2 aria-label="'+esc(t("introTitle"))+'">'+words.map(function(w,i){ return '<span class="w" style="animation-delay:'+(i*120)+'ms"><i>'+esc(w)+'</i></span>'; }).join(" ")+'</h2>'+
     '<p class="lede">'+t("introLede")+'</p>'+
     '<p class="demoq" id="demoq" aria-hidden="true"></p><div class="demo" id="demo" aria-hidden="true"></div>'+
     (chal ? '<div class="chalbanner"><b>'+esc(t("chalBanner")(chalName(), chal.score))+'</b><span>'+esc(t("chalSub"))+'</span></div>' : dBanner())+
