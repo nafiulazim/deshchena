@@ -1830,10 +1830,8 @@ function paintMe(d, prev){
   if(mine && !prev && d){
     var P = function(x){ return Math.round((+(x&&x.fair)||0)*5); }, ix = -1;
     d.forEach(function(x,i){ if(x.district===mine) ix = i; });
+    // the district's rank lives in the banner (first visits) and in the leaderboard's "Your district" box, not in this line too
     if(a64Show()) setA64Sub(a64DistLine(distName(mine), ix+1));
-    else if(ix===0) parts.push(t("meFirst")(distName(mine), d[1] ? P(d[0])-P(d[1]) : 0));
-    else if(ix>0) parts.push(t("meBehind")(distName(mine), ix+1, P(d[0])-P(d[ix]), distName(d[0].district)));
-    else parts.push(t("meNotIn")(distName(mine)));
   }
   me.textContent = parts.join(" · "); me.hidden = !parts.length || isNewPlayer();
 }
@@ -1895,7 +1893,7 @@ function loadBoard(){
     }).catch(function(){});
   }).catch(function(){ list.innerHTML = '<li class="empty">'+t("lbErr")+'</li>'; });
   var lines = {best:'', dist:''}, INFO = ' <button type="button" class="infobtn" aria-label="'+esc(t("howRank"))+'" aria-expanded="false">ⓘ</button>';
-  function paintExtra(){ if(!extra) return; extra.innerHTML = lines.best + lines.dist + (lines.prev||'') + '<p class="lbmonday">'+esc(t("freshMon"))+(winnersOn() ? '<a class="winlink" href="'+winHref()+'" target="_blank" rel="noopener">'+esc(t("winLb"))+'</a>' : '<a href="'+FBPAGE+'" target="_blank" rel="noopener">'+esc(t("fbWin"))+'</a>')+'</p>';
+  function paintExtra(){ if(!extra) return; extra.innerHTML = lines.best + lines.dist + (lines.prev||'');
     var ib = extra.querySelector(".infobtn"); if(ib){ var pinned = false, box = function(){ return $("lbinfo"); }, show = function(v){ var b = box(); if(!b) return; b.hidden = !v; ib.setAttribute("aria-expanded", String(v)); };
       ib.addEventListener("click", function(){ pinned = !pinned; show(pinned); });
       if(window.matchMedia && matchMedia("(hover: hover)").matches){ ib.addEventListener("mouseenter", function(){ show(true); }); ib.addEventListener("mouseleave", function(){ if(!pinned) show(false); }); } } }
@@ -1912,17 +1910,17 @@ function loadBoard(){
     var B = function(s, nm){ var e = esc(nm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return esc(s).replace(new RegExp(e+"[\u0980-\u09FF]*", "g"), function(m){ return '<b>'+m+'</b>'; }); };
     var top = d.length ? B(t("topDistrict")(distName(d[0].district)), distName(d[0].district)) : "";
     rpc("last_week_districts", {}).then(function(p){ p = p || []; if(!p.length) return;
-      var w = B((d.length ? t("lastWinner") : t("lastTopDistrict"))(distName(p[0].district)), distName(p[0].district));
-      lines.prev = '<p class="lbline lbprev">'+w+'</p>'; paintExtra(); }).catch(function(){});
+      var pn = distName(p[0].district), w = B(lang==="bn" ? "🥇 গত সপ্তাহে জিতেছে: "+pn : "🥇 Last week: "+pn+" won", pn);
+      lines.prev = '<p class="lbline lbprev">'+w+(winnersOn() ? ' · <a class="winlink" href="'+winHref()+'" target="_blank" rel="noopener">'+esc(lang==="bn" ? "বিজয়ীদের দেখুন →" : "See the winners →")+'</a>' : '')+'</p>'; paintExtra(); }).catch(function(){});
     if(mine){ var ix = -1; d.forEach(function(x,i){ if(x.district===mine) ix = i; });
-      var dn = distName(mine), rk = ix>=0 ? ord(ix+1) : "";
-      var my = ix>=0 ? B(t("myDistRank")(dn, rk), dn).replace(new RegExp(esc(rk).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")+"[\u0980-\u09FF]*$"), function(m){ return '<b>'+m+'</b>'; }) : B(t("myDistNoneMain")(dn), dn);
-      var sub = '<span class="lbsub">'+esc(ix>=0 ? t("bringFriends")(dn) : t("beFirst"))+'</span>';
-      // separate boxes: top district (with ⓘ) and your district; if yours is #1, only one box carries the ⓘ
-      lines.dist = (ix===0 ? '' : (top ? '<p class="lbline">'+top+INFO+'</p>' : '')) +
-                   '<p class="lbline">'+my+((ix===0 || !top) ? INFO : '')+sub+'</p>'; }
-    else if(d.length){ lines.dist = '<p class="lbline">'+top+INFO+'</p>'; }
-    if(lines.dist) lines.dist += '<p class="lbinfo" id="lbinfo" hidden>'+esc(t("distHow"))+'</p>';
+      var dn = distName(mine), bn = lang==="bn", head, sub;
+      if(ix===0){ head = B(bn ? "🏆 এই সপ্তাহে আপনার "+dn+" ১ নম্বরে!" : "🏆 This week: your "+dn+" is No. 1!", dn); sub = bn ? "শীর্ষে ধরে রাখুন, বন্ধুদেরও ডাকুন!" : "Keep it on top. Bring your friends!"; }
+      else { head = d.length ? B(bn ? "🏆 এই সপ্তাহে ১ নম্বর: "+distName(d[0].district) : "🏆 This week: "+distName(d[0].district)+" is No. 1", distName(d[0].district)) : "";
+        sub = ix>0 ? (bn ? "আপনার "+dn+" "+ord(ix+1)+" · "+bnGen(dn)+" বন্ধুদেরও খেলতে বলুন!" : "Your "+dn+" is "+ord(ix+1)+" · Bring friends from "+dn+"!")
+                   : (bn ? "এই সপ্তাহে "+bnGen(dn)+" কেউ এখনো খেলেনি। প্রথম হোন!" : "No one from "+dn+" has played this week yet. Be the first!"); }
+      lines.dist = '<p class="lbline">'+(head ? head+INFO : '')+'<span class="lbsub">'+esc(sub)+'</span></p>'; }
+    else if(d.length){ lines.dist = '<p class="lbline">'+B(lang==="bn" ? "🏆 এই সপ্তাহে ১ নম্বর: "+distName(d[0].district) : "🏆 This week: "+distName(d[0].district)+" is No. 1", distName(d[0].district))+INFO+'</p>'; }
+    if(lines.dist) lines.dist += '<p class="lbinfo" id="lbinfo" hidden>'+esc(t("distHow")+" "+t("freshMon"))+'</p>';
     paintExtra();
   }).catch(function(){});
 }
