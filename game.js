@@ -944,9 +944,16 @@ function all64HTML(){
 var YR = 2026;
 function yearOn(){ var C = window.HOL_CONFIG||{}; if(C.YEAR_TEST || /[?&]myyear=1\b/.test(location.search)) return true;
   var d = bdDate(); return d >= (YR+1)+"-01-01" && d <= (YR+1)+"-01-14"; }
+/* Freeze the year's numbers on the first visit of the new year, before any new game is played,
+   so the card only ever shows that year's play (a brand-new player in January gets no card). */
+(function(){ try{ if(bdDate() >= (YR+1)+"-01-01" && !ls("bd.yr"+YR)){
+  var st = streakInfo(); ls("bd.yr"+YR, JSON.stringify({g: +ls("bd.gno")||0, b: +ls("bd.best")||0, p: passGet(), s: Math.max(st.best||0, st.n||0)})); } }catch(e){} })();
 function yearStats(){
-  var p = passGet(), dists = p.filter(function(x){ return x.indexOf(":")<0; }), st = streakInfo(), daily = 0, dBest = 0;
+  var snap = null; try{ snap = JSON.parse(ls("bd.yr"+YR)||"null"); }catch(e){}
+  var p = snap ? snap.p : passGet(), dists = p.filter(function(x){ return x.indexOf(":")<0; }), st = streakInfo(), daily = 0, dBest = 0;
   try{ for(var i=0;i<localStorage.length;i++){ var k = localStorage.key(i); if(k && k.indexOf("bd.daily."+YR)===0){ daily++; try{ var v = JSON.parse(localStorage.getItem(k)); if(v && +v.s>dBest) dBest = +v.s; }catch(e){} } } }catch(e){}
+  if(snap) return {games: snap.g + daily, best: snap.b, streak: snap.s, dists: dists, daily: daily,
+          nick: ls("bd.locked") ? (ls("bd.nick")||"") : "", home: ls("bd.dist")||"", pct: null};
   return {games: (+ls("bd.gno")||0) + daily, best: +ls("bd.best")||0, streak: Math.max(st.best||0, st.n||0), dists: dists, daily: daily,
           nick: ls("bd.locked") ? (ls("bd.nick")||"") : "", home: ls("bd.dist")||"", pct: null};
 }
