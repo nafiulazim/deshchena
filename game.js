@@ -1920,7 +1920,7 @@ function loadBoard(){
                    : (bn ? "এই সপ্তাহে "+bnGen(dn)+" কেউ এখনো খেলেনি। প্রথম হোন!" : "No one from "+dn+" has played this week yet. Be the first!"); }
       lines.dist = '<p class="lbline">'+(head ? head+INFO : '')+'<span class="lbsub">'+esc(sub)+'</span></p>'; }
     else if(d.length){ lines.dist = '<p class="lbline">'+B(lang==="bn" ? "🏆 এই সপ্তাহে ১ নম্বর: "+distName(d[0].district) : "🏆 This week: "+distName(d[0].district)+" is No. 1", distName(d[0].district))+INFO+'</p>'; }
-    if(lines.dist) lines.dist += '<p class="lbinfo" id="lbinfo" hidden>'+esc(t("distHow")+" "+t("freshMon"))+'</p>';
+    if(lines.dist) lines.dist += '<p class="lbinfo" id="lbinfo" hidden>'+esc(t("distHow").replace(/\s*(Bring your friends!|বন্ধুদেরও খেলতে বলুন!)\s*$/,"")+" "+t("freshMon"))+'</p>';
     paintExtra();
   }).catch(function(){});
 }
